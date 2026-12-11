@@ -50,6 +50,8 @@ ClientPaymentStatus = Literal[
 ]
 
 HelperTimeEntryPayrollFilter = Literal[
+    "Assigned",
+    "Unassigned",
     "Pending",
     "Ready",
     "Paid",
