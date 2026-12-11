@@ -1,4 +1,5 @@
-from typing import List
+from datetime import date
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
@@ -6,7 +7,6 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app import crud, schemas
 
-from typing import Optional
 
 router = APIRouter(prefix="/helper-time-entries", tags=["Helper Time Entries"])
 
@@ -24,7 +24,14 @@ def get_helper_time_entries(
     ] = Query(None),
 
     db: Session = Depends(get_db),
+    date_from: Optional[date] = Query(None),
+    date_to: Optional[date] = Query(None),
 ):
+    if date_from is not None and date_to is not None and date_from > date_to:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Date From must be on or before Date To.",
+        )
     return crud.get_helper_time_entries(
         db=db,
         skip=skip,
@@ -32,6 +39,8 @@ def get_helper_time_entries(
         helper_id=helper_id,
         client_id=client_id,
         payroll_status=payroll_status,
+        date_from=date_from,
+        date_to=date_to,
     )
 
 

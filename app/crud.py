@@ -1580,6 +1580,8 @@ def get_helper_time_entries(
     helper_id: Optional[int] = None,
     client_id: Optional[int] = None,
     payroll_status: Optional[str] = None,
+    date_from: Optional[date] = None,
+    date_to: Optional[date] = None,
 ):
     TimeEntry = models.HelperTimeEntry
     Helper = models.Helper
@@ -1658,7 +1660,16 @@ def get_helper_time_entries(
             TimeEntry.client_id == client_id
         )
 
-    if payroll_status == "Pending":
+    if date_from is not None:
+        q = q.filter(TimeEntry.work_date >= date_from)
+
+    if date_to is not None:
+        q = q.filter(TimeEntry.work_date <= date_to)
+
+    if payroll_status == "Assigned":
+        q = q.filter(TimeEntry.helper_payroll_period_id.isnot(None))
+
+    elif payroll_status in ("Pending", "Unassigned"):
         q = q.filter(
             TimeEntry.helper_payroll_period_id.is_(None)
         )
