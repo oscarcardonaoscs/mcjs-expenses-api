@@ -2113,7 +2113,7 @@ def get_helper_payroll_periods(
 
 
 def get_helper_payroll_period(db: Session, payroll_id: int):
-    return (
+    payroll = (
         db.query(models.HelperPayrollPeriod)
         .options(
             joinedload(models.HelperPayrollPeriod.helper),
@@ -2127,6 +2127,17 @@ def get_helper_payroll_period(db: Session, payroll_id: int):
         .filter(models.HelperPayrollPeriod.id == payroll_id)
         .first()
     )
+
+    if payroll and payroll.time_entries:
+        payroll.time_entries.sort(
+            key=lambda entry: (
+                entry.work_date,
+                entry.start_time or time.max,
+                entry.id,
+            )
+        )
+
+    return payroll
 
 
 def create_helper_payroll_period(db: Session, payroll_in: schemas.HelperPayrollPeriodCreate):
